@@ -17,7 +17,9 @@ import datetime as dt
 import io
 import json
 import os
+import re
 import sys
+from urllib.parse import urljoin
 
 import pandas as pd
 import requests
@@ -172,12 +174,27 @@ def fetch_cftc_gold():
     return s.sort_index()
 
 
+WORLD_BANK_PAGE = "https://www.worldbank.org/en/research/commodity-markets"
+# Fallback only: the World Bank moves this file, so the current link is read from the page above.
 WORLD_BANK_URL = ("https://thedocs.worldbank.org/en/doc/5d903e848db1d1b83e0ec8f744e55570-"
                   "0350012021/related/CMO-Historical-Data-Monthly.xlsx")
 
 
+def world_bank_file_url():
+    try:
+        html = get(WORLD_BANK_PAGE).text
+        links = re.findall(r'href="([^"]*CMO-Historical-Data-Monthly[^"]*\.xlsx)"', html, flags=re.I)
+        if links:
+            return urljoin(WORLD_BANK_PAGE, links[0])
+    except Exception as e:  # noqa: BLE001
+        print(f"note  World Bank page lookup failed ({e}); using fallback link")
+    return WORLD_BANK_URL
+
+
 def fetch_world_bank_gold():
-    r = get(WORLD_BANK_URL)
+    url = world_bank_file_url()
+    print(f"note  World Bank file: {url}")
+    r = get(url)
     raw = pd.read_excel(io.BytesIO(r.content), sheet_name="Monthly Prices", header=None)
     # Find the header row containing "Gold" and the first column of dates like 1960M01.
     header_row = next(i for i in range(15) if raw.iloc[i].astype(str).str.strip().eq("Gold").any())
@@ -229,6 +246,14 @@ def roll12(s):
 def sub(a, b):
     a, b = a.align(b, join="inner")
     return (a - b).dropna()
+
+
+# Days after which a metric's latest point counts as stale (default 150).
+# Quarterly series published with a long lag get more room. Manual figures are not checked.
+STALE_DAYS = {
+    "foreign_holdings": 300, "foreign_share_public_debt": 300,
+    "debt_public_pct_gdp": 270, "nominal_gdp_yoy": 270, "r_minus_g": 270,
+}
 
 
 def percentile(s):
@@ -311,6 +336,14 @@ def main():
 
     catalogue = dict(METRICS)
 
+    # Flag fetched metrics whose latest point is older than expected.
+    today = pd.Timestamp(dt.date.today())
+    stale = {}
+    for mid, s in metrics.items():
+        age = (today - s.index[-1]).days
+        if age > STALE_DAYS.get(mid, 150):
+            stale[mid] = f"latest point {s.index[-1].date()} is {age} days old"
+
     # Hand-entered figures (COFER, SWIFT, WGC, ECB, BIS ...)
     if os.path.exists(MANUAL_CSV):
         man = pd.read_csv(MANUAL_CSV, comment="#", dtype={"metric": str})
@@ -340,18 +373,22 @@ def main():
         }
     run_time = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     with open(os.path.join(DATA_DIR, "latest.json"), "w") as f:
-        json.dump({"updated": run_time, "failures": failures, "metrics": latest}, f, indent=2)
+        json.dump({"updated": run_time, "failures": failures, "stale": stale,
+                   "metrics": latest}, f, indent=2)
 
     lines = [f"# Data update {run_time}", "",
-             "| Panel | Metric | Latest | Date | Prior | Percentile since 1970 |",
+             "| Panel | Metric | Latest | Date | Prior | Percentile (history from) |",
              "| --- | --- | --- | --- | --- | --- |"]
     for mid, d in sorted(latest.items(), key=lambda kv: (kv[1]["panel"], kv[0])):
-        pct = "" if d["percentile_since_1970"] is None else f"{d['percentile_since_1970']:.0f}"
+        pct = "" if d["percentile_since_1970"] is None else \
+            f"{d['percentile_since_1970']:.0f} (since {max(d['history_start'][:4], START[:4])})"
         prior = "" if d["prior_value"] is None else d["prior_value"]
         lines.append(f"| {d['panel']} | {d['label']} | {d['value']} {d['unit']} | {d['date']} | "
                      f"{prior} | {pct} |")
     lines += ["", "## Failed sources", ""]
     lines += [f"- {k}: {v}" for k, v in failures.items()] or ["- None"]
+    lines += ["", "## Stale data", ""]
+    lines += [f"- {k}: {v}" for k, v in stale.items()] or ["- None"]
     with open(os.path.join(DATA_DIR, "changes.md"), "w") as f:
         f.write("\n".join(lines) + "\n")
 
