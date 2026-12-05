@@ -1,0 +1,10 @@
+# Hand-entered figures with no machine-readable feed. Add one row per new data point.
+# date = end of the period the figure describes (YYYY-MM-DD). value = number only.
+date,metric,value,label,panel,unit,source
+2026-03-31,cofer_usd_share,57.2,Dollar share of allocated global FX reserves,1 Reserve status,%,IMF COFER
+2026-06-30,cofer_usd_share,56.7,Dollar share of allocated global FX reserves,1 Reserve status,%,IMF COFER
+2026-06-30,swift_usd_share_global,50.10,USD share of SWIFT payments (global basis incl. eurozone),1 Reserve status,%,SWIFT Global Currency Tracker
+2026-06-30,swift_eur_share_global,21.88,EUR share of SWIFT payments (global basis incl. eurozone),1 Reserve status,%,SWIFT Global Currency Tracker
+2025-04-30,bis_usd_fx_turnover,89.2,USD on one side of global FX trades (out of 200%),1 Reserve status,%,BIS Triennial Survey 2025
+2025-12-31,gold_share_global_reserves,27,Gold share of global official reserves,5 Gold,%,ECB The international role of the euro (June 2026)
+2025-12-31,treasuries_share_global_reserves,22,US Treasuries share of global official reserves,5 Gold,%,ECB The international role of the euro (June 2026)
