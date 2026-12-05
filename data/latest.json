@@ -1,6 +1,10 @@
 {
-  "updated": "2026-12-05 12:35 UTC",
+  "updated": "2026-12-05 15:21 UTC",
   "failures": {},
+  "stale": {
+    "foreign_holdings": "latest point 2026-01-01 is 338 days old",
+    "foreign_share_public_debt": "latest point 2026-01-01 is 338 days old"
+  },
   "metrics": {
     "custody_foreign_official": {
       "label": "Treasuries held in custody for foreign official accounts",
@@ -319,11 +323,11 @@
       "panel": "5 Gold",
       "unit": "$/troy oz",
       "source": "World Bank Commodity Price Data (Pink Sheet)",
-      "date": "2024-12-01",
-      "value": 2648.01,
-      "prior_date": "2024-11-01",
-      "prior_value": 2651.13,
-      "percentile_since_1970": 100.0,
+      "date": "2026-11-01",
+      "value": 3821.0,
+      "prior_date": "2026-10-01",
+      "prior_value": 4105.0,
+      "percentile_since_1970": 98.0,
       "history_start": "1960-01-01"
     },
     "gold_cot_net_spec": {
