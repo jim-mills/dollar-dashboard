@@ -64,7 +64,8 @@ METRICS = {
     # Panel 1: reserve status
     "custody_foreign_official": ("Treasuries held in custody for foreign official accounts", "1 Reserve status", "$bn", "Federal Reserve H.4.1 via FRED WMTSECL1"),
     "foreign_share_public_debt": ("Foreign share of debt held by the public", "1 Reserve status", "%", "Treasury TIC (monthly) and FRED FDHBFIN history / Treasury Debt to the Penny"),
-    "foreign_holdings": ("Federal debt held by foreign investors", "1 Reserve status", "$bn", "Treasury TIC Major Foreign Holders (monthly); FRED FDHBFIN for history"),
+    "foreign_holdings": ("Federal debt held by foreign investors", "1 Reserve status", "$bn", "Treasury TIC Table 5 (monthly); FRED FDHBFIN for history"),
+    "foreign_official_holdings": ("Treasuries held by foreign official institutions (central banks etc.)", "1 Reserve status", "$bn", "Treasury TIC Table 5, Major Foreign Holders"),
     "dollar_index": ("Broad trade-weighted dollar index", "1 Reserve status", "index", "Federal Reserve via FRED DTWEXBGS"),
     # Panel 2: fiscal stress
     "net_interest_12m": ("Net interest outlays, trailing 12 months", "2 Fiscal stress", "$bn", "Treasury Monthly Treasury Statement, Table 9"),
@@ -161,44 +162,38 @@ def fetch_treasury_debt_public():
                 "page[size]": 10000, "sort": "-record_date"},
     )
     rows = r.json()["data"]
-    s = pd.Series({row["record_date"]: float(row["debt_held_public_amt"]) / 1e9 for row in rows})
+    s = pd.Series({row["record_date"]: float(row["debt_held_public_amt"]) / 1e9
+                   for row in rows if row.get("debt_held_public_amt") not in (None, "null", "")})
     s.index = pd.to_datetime(s.index)
     return s.sort_index()
 
 
-TIC_MFH_URL = "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/mfh.txt"
-MONTH_NAMES = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
-MONTH_RE = r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b"
+TIC_TABLE5_URL = "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.txt"
+_tic_cache = {}
 
 
-def fetch_tic_mfh():
-    """Total foreign holdings of Treasuries ('Grand Total'), $bn, last ~13 months (TIC)."""
-    lines = get(TIC_MFH_URL).text.splitlines()
-    hdr = next(i for i, ln in enumerate(lines) if len(re.findall(MONTH_RE, ln, flags=re.I)) >= 6)
-    months = [MONTH_NAMES.index(m[:3].lower()) + 1 for m in re.findall(MONTH_RE, lines[hdr], flags=re.I)]
-    region = " ".join(lines[max(0, hdr - 3):hdr + 3])
-    years_found = [int(y) for y in re.findall(r"\b(20\d\d)\b", region)]
-    if not years_found:
-        raise RuntimeError("no year found near the TIC header")
-    total = next(ln for ln in lines if ln.strip().lower().startswith("grand total"))
-    nums = [float(x.replace(",", "")) for x in re.findall(r"\d[\d,]*\.?\d*", total)]
+def fetch_tic_row(label):
+    """One row of TIC Table 5 (Major Foreign Holders), $bn, last 13 months.
+
+    label: "Grand Total" (all foreign holders) or "Foreign Official" (central banks etc.).
+    """
+    if "text" not in _tic_cache:
+        _tic_cache["text"] = get(TIC_TABLE5_URL).text
+    lines = _tic_cache["text"].splitlines()
+    hdr = next(ln for ln in lines if ln.strip().lower().startswith("country")
+               and len(re.findall(r"\b(?:19|20)\d\d-\d\d\b", ln)) >= 6)
+    months = re.findall(r"\b((?:19|20)\d\d-\d\d)\b", hdr)
+    pattern = re.compile(r"^\W*(?:of which:?\s*)?" + re.escape(label) + r"[\s:,]+(?=[-\d(])", re.I)
+    row = next((ln for ln in lines if pattern.match(ln)), None)
+    if row is None:
+        raise RuntimeError(f"TIC Table 5: no row labelled '{label}'")
+    nums = [float(x.replace(",", "")) for x in re.findall(r"-?\d[\d,]*\.?\d*", row[len(label):])]
     nums = nums[-len(months):]
     if len(nums) != len(months):
-        raise RuntimeError(f"TIC: {len(months)} months but {len(nums)} values")
-    # Assign years: newest month gets the latest year found; step back a year on wrap.
-    descending = len(months) > 1 and (months[0] - months[1]) % 12 == 1
-    order = range(len(months)) if descending else range(len(months) - 1, -1, -1)
-    year, prev, out = max(years_found), None, {}
-    for i in order:
-        if prev is not None and months[i] > prev:
-            year -= 1
-        out[f"{year}-{months[i]:02d}-01"] = nums[i]
-        prev = months[i]
-    s = pd.Series(out)
-    s.index = pd.to_datetime(s.index)
-    s = s.sort_index()
-    if s.index[-1] > pd.Timestamp(dt.date.today()):
-        raise RuntimeError(f"TIC dates look wrong (latest {s.index[-1].date()})")
+        raise RuntimeError(f"TIC Table 5 '{label}': {len(months)} months but {len(nums)} values")
+    s = pd.Series(nums, index=pd.to_datetime([m + "-01" for m in months])).sort_index()
+    if (pd.Timestamp(dt.date.today()) - s.index[-1]).days > 400:
+        raise RuntimeError(f"TIC Table 5 looks frozen (latest {s.index[-1].date()})")
     return s
 
 
@@ -332,7 +327,8 @@ def main():
     attempt("MTS_NET_INTEREST", fetch_treasury_mts_function, "Net Interest")
     attempt("MTS_DEFENSE", fetch_treasury_mts_function, "National Defense")
     attempt("TSY_DEBT_PUBLIC", fetch_treasury_debt_public)
-    attempt("TIC_MFH", fetch_tic_mfh)
+    attempt("TIC_TOTAL", fetch_tic_row, "Grand Total")
+    attempt("TIC_OFFICIAL", fetch_tic_row, "Foreign Official")
     attempt("CFTC_GOLD", fetch_cftc_gold)
     attempt("WB_GOLD", fetch_world_bank_gold)
     attempt("GPR", fetch_gpr)
@@ -355,9 +351,9 @@ def main():
     def foreign_holdings():
         # Quarterly FRED history, with monthly TIC figures taking over where they exist.
         hist = m.get("FDHBFIN", pd.Series(dtype=float))
-        tic = m.get("TIC_MFH", pd.Series(dtype=float))
-        if not tic.empty:
-            hist = hist[hist.index < tic.index[0]]  # TIC is authoritative from its first month
+        tic = m.get("TIC_TOTAL", pd.Series(dtype=float))
+        if not tic.empty:  # TIC (checked current) covers its 13-month window; FRED fills earlier history
+            hist = hist[hist.index < tic.index[0]]
         s = pd.concat([hist, tic]).sort_index()
         if s.empty:
             raise KeyError("foreign holdings")
@@ -372,6 +368,7 @@ def main():
         return s
 
     build("foreign_holdings", foreign_holdings)
+    build("foreign_official_holdings", lambda: m["TIC_OFFICIAL"])
     build("foreign_share_public_debt", lambda: (foreign_holdings() / public_debt() * 100).dropna())
     build("dollar_index", lambda: m["DTWEXBGS"])
     # Panel 2
@@ -461,7 +458,7 @@ def main():
     with open(os.path.join(DATA_DIR, "changes.md"), "w") as f:
         f.write("\n".join(lines) + "\n")
 
-    sources = len(FRED_SERIES) + 8
+    sources = len(FRED_SERIES) + 9
     fetch_failures = [k for k in failures if not k.startswith("derive:")]
     print(f"\n{len(metrics)} metrics written; {len(fetch_failures)} of {sources} sources failed.")
     if len(fetch_failures) > sources / 2:
