@@ -1,12 +1,7 @@
 {
-  "updated": "2026-12-05 15:29 UTC",
-  "failures": {
-    "TSY_DEBT_PUBLIC": "ValueError: could not convert string to float: 'null'"
-  },
-  "stale": {
-    "foreign_holdings": "latest point 2023-01-01 is 1434 days old",
-    "foreign_share_public_debt": "latest point 2023-01-01 is 1434 days old"
-  },
+  "updated": "2026-12-05 15:34 UTC",
+  "failures": {},
+  "stale": {},
   "metrics": {
     "custody_foreign_official": {
       "label": "Treasuries held in custody for foreign official accounts",
@@ -24,24 +19,36 @@
       "label": "Federal debt held by foreign investors",
       "panel": "1 Reserve status",
       "unit": "$bn",
-      "source": "Treasury TIC Major Foreign Holders (monthly); FRED FDHBFIN for history",
-      "date": "2023-01-01",
-      "value": 7402.5,
-      "prior_date": "2022-12-01",
-      "prior_value": 7318.7,
-      "percentile_since_1970": 95.0,
+      "source": "Treasury TIC Table 5 (monthly); FRED FDHBFIN for history",
+      "date": "2026-09-01",
+      "value": 9241.2,
+      "prior_date": "2026-08-01",
+      "prior_value": 9316.7,
+      "percentile_since_1970": 96.0,
       "history_start": "1970-01-01"
+    },
+    "foreign_official_holdings": {
+      "label": "Treasuries held by foreign official institutions (central banks etc.)",
+      "panel": "1 Reserve status",
+      "unit": "$bn",
+      "source": "Treasury TIC Table 5, Major Foreign Holders",
+      "date": "2026-09-01",
+      "value": 3674.7,
+      "prior_date": "2026-08-01",
+      "prior_value": 3755.6,
+      "percentile_since_1970": null,
+      "history_start": "2025-09-01"
     },
     "foreign_share_public_debt": {
       "label": "Foreign share of debt held by the public",
       "panel": "1 Reserve status",
       "unit": "%",
       "source": "Treasury TIC (monthly) and FRED FDHBFIN history / Treasury Debt to the Penny",
-      "date": "2023-01-01",
-      "value": 29.952,
-      "prior_date": "2022-10-01",
-      "prior_value": 29.068,
-      "percentile_since_1970": 54.0,
+      "date": "2026-09-01",
+      "value": 28.5,
+      "prior_date": "2026-08-01",
+      "prior_value": 28.742,
+      "percentile_since_1970": 46.0,
       "history_start": "1970-01-01"
     },
     "dollar_index": {
