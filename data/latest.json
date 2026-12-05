@@ -1,9 +1,11 @@
 {
-  "updated": "2026-12-05 15:21 UTC",
-  "failures": {},
+  "updated": "2026-12-05 15:29 UTC",
+  "failures": {
+    "TSY_DEBT_PUBLIC": "ValueError: could not convert string to float: 'null'"
+  },
   "stale": {
-    "foreign_holdings": "latest point 2026-01-01 is 338 days old",
-    "foreign_share_public_debt": "latest point 2026-01-01 is 338 days old"
+    "foreign_holdings": "latest point 2023-01-01 is 1434 days old",
+    "foreign_share_public_debt": "latest point 2023-01-01 is 1434 days old"
   },
   "metrics": {
     "custody_foreign_official": {
@@ -22,24 +24,24 @@
       "label": "Federal debt held by foreign investors",
       "panel": "1 Reserve status",
       "unit": "$bn",
-      "source": "Treasury via FRED FDHBFIN",
-      "date": "2026-01-01",
-      "value": 9355.0,
-      "prior_date": "2025-10-01",
-      "prior_value": 9269.5,
-      "percentile_since_1970": 100.0,
+      "source": "Treasury TIC Major Foreign Holders (monthly); FRED FDHBFIN for history",
+      "date": "2023-01-01",
+      "value": 7402.5,
+      "prior_date": "2022-12-01",
+      "prior_value": 7318.7,
+      "percentile_since_1970": 95.0,
       "history_start": "1970-01-01"
     },
     "foreign_share_public_debt": {
       "label": "Foreign share of debt held by the public",
       "panel": "1 Reserve status",
       "unit": "%",
-      "source": "Treasury via FRED FDHBFIN / FYGFDPUN",
-      "date": "2026-01-01",
-      "value": 29.741,
-      "prior_date": "2025-10-01",
-      "prior_value": 30.027,
-      "percentile_since_1970": 52.0,
+      "source": "Treasury TIC (monthly) and FRED FDHBFIN history / Treasury Debt to the Penny",
+      "date": "2023-01-01",
+      "value": 29.952,
+      "prior_date": "2022-10-01",
+      "prior_value": 29.068,
+      "percentile_since_1970": 54.0,
       "history_start": "1970-01-01"
     },
     "dollar_index": {

@@ -1,4 +1,4 @@
-# Data update 2026-12-05 15:21 UTC
+# Data update 2026-12-05 15:29 UTC
 
 | Panel | Metric | Latest | Date | Prior | Percentile (history from) |
 | --- | --- | --- | --- | --- | --- |
@@ -6,8 +6,8 @@
 | 1 Reserve status | Dollar share of allocated global FX reserves | 56.7 % | 2026-06-30 | 57.2 |  |
 | 1 Reserve status | Treasuries held in custody for foreign official accounts | 2528.067 $bn | 2026-12-01 | 2543.541 | 33 (since 2002) |
 | 1 Reserve status | Broad trade-weighted dollar index | 122.711 index | 2026-11-01 | 121.478 | 94 (since 2006) |
-| 1 Reserve status | Federal debt held by foreign investors | 9355.0 $bn | 2026-01-01 | 9269.5 | 100 (since 1970) |
-| 1 Reserve status | Foreign share of debt held by the public | 29.741 % | 2026-01-01 | 30.027 | 52 (since 1970) |
+| 1 Reserve status | Federal debt held by foreign investors | 7402.5 $bn | 2023-01-01 | 7318.7 | 95 (since 1970) |
+| 1 Reserve status | Foreign share of debt held by the public | 29.952 % | 2023-01-01 | 29.068 | 54 (since 1970) |
 | 1 Reserve status | EUR share of SWIFT payments (global basis incl. eurozone) | 21.88 % | 2026-06-30 |  |  |
 | 1 Reserve status | USD share of SWIFT payments (global basis incl. eurozone) | 50.1 % | 2026-06-30 |  |  |
 | 2 Fiscal stress | Average interest rate on total interest-bearing debt | 3.627 % | 2026-11-01 | 3.58 | 68 (since 2001) |
@@ -40,9 +40,9 @@
 
 ## Failed sources
 
-- None
+- TSY_DEBT_PUBLIC: ValueError: could not convert string to float: 'null'
 
 ## Stale data
 
-- foreign_holdings: latest point 2026-01-01 is 338 days old
-- foreign_share_public_debt: latest point 2026-01-01 is 338 days old
+- foreign_holdings: latest point 2023-01-01 is 1434 days old
+- foreign_share_public_debt: latest point 2023-01-01 is 1434 days old
