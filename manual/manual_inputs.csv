@@ -8,3 +8,4 @@ date,metric,value,label,panel,unit,source
 2025-04-30,bis_usd_fx_turnover,89.2,USD on one side of global FX trades (out of 200%),1 Reserve status,%,BIS Triennial Survey 2025
 2025-12-31,gold_share_global_reserves,27,Gold share of global official reserves,5 Gold,%,ECB The international role of the euro (June 2026)
 2025-12-31,treasuries_share_global_reserves,22,US Treasuries share of global official reserves,5 Gold,%,ECB The international role of the euro (June 2026)
+2026-11-30,us_swf_status,0,US sovereign wealth fund status (0 none / 1 authorized / 2 buying stocks),6 Karsan watch,flag,Entered by hand from news reports
