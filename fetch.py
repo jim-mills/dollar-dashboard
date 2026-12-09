@@ -55,6 +55,8 @@ FRED_SERIES = {
     "DTWEXBGS": "mean",        # Broad trade-weighted dollar index
     "MTSR133FMS": "last",      # Federal receipts, monthly ($mn)
     "MTSDS133FMS": "last",     # Federal surplus/deficit, monthly ($mn)
+    "SP500": "mean",           # S&P 500 index, daily close (FRED keeps ~10 years)
+    "WALCL": "last",           # Fed total assets ($mn, weekly)
 }
 
 # ---------------------------------------------------------------------------
@@ -91,6 +93,9 @@ METRICS = {
     "m2_yoy": ("M2 money supply growth, year over year", "3 Inflating it away", "%", "Federal Reserve H.6 via FRED M2SL"),
     "real_m2_yoy": ("Real M2 growth (M2 growth minus CPI inflation)", "3 Inflating it away", "pp", "Derived from FRED"),
     "real_wage_yoy": ("Real average hourly earnings growth (wages minus CPI)", "3 Inflating it away", "pp", "BLS via FRED"),
+    # Panel 6: Karsan watch (crash, then "print and buy")
+    "sp500_drawdown": ("S&P 500 drawdown from prior peak, monthly average", "6 Karsan watch", "%", "S&P Dow Jones Indices via FRED SP500 (about 10 years of history)"),
+    "fed_balance_sheet": ("Federal Reserve total assets", "6 Karsan watch", "$bn", "Federal Reserve H.4.1 via FRED WALCL"),
     # Gold panel
     "gold_price": ("Gold price, monthly average", "5 Gold", "$/troy oz", "World Bank Commodity Price Data (Pink Sheet)"),
     "gold_cot_net_spec": ("COMEX gold: non-commercial net long, % of open interest", "5 Gold", "%", "CFTC Commitments of Traders (legacy, futures only)"),
@@ -395,6 +400,9 @@ def main():
     build("m2_yoy", lambda: yoy(m["M2SL"]))
     build("real_m2_yoy", lambda: sub(yoy(m["M2SL"]), yoy(m["CPIAUCSL"])))
     build("real_wage_yoy", lambda: sub(yoy(m["CES0500000003"]), yoy(m["CPIAUCSL"])))
+    # Panel 6: Karsan watch
+    build("sp500_drawdown", lambda: (m["SP500"] / m["SP500"].cummax() - 1) * 100)
+    build("fed_balance_sheet", lambda: m["WALCL"] / 1000)
     # Gold
     build("gold_price", lambda: m["WB_GOLD"])
     build("gold_cot_net_spec", lambda: m["CFTC_GOLD"])
